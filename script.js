@@ -15,6 +15,7 @@
     const root = document.documentElement;
     const previousScrollBehavior = root.style.scrollBehavior;
     root.style.scrollBehavior = 'auto';
+    root.classList.remove('intro-locked');
     window.scrollTo(0, 0);
     root.style.scrollBehavior = previousScrollBehavior;
     introCurtain?.classList.add('curtain-hide');
@@ -130,8 +131,11 @@
   // --- Scroll Progress, Active Nav & Back to Top ---
   const scrollProgress = document.getElementById('scrollProgress');
   const backToTop = document.getElementById('backToTop');
-  const navLinks = document.querySelectorAll('.nav a[data-section]');
-  const sections = [...navLinks].map((a) => document.getElementById(a.dataset.section)).filter(Boolean);
+  const navLinks = document.querySelectorAll('.nav a[data-section], .mobile-nav a[href^="#"]');
+  const getSectionId = (link) => link.dataset.section || link.hash.slice(1);
+  const sections = [...new Set([...navLinks].map(getSectionId))]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
 
   function onScroll() {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -145,7 +149,10 @@
       if (sec.offsetTop <= scrollPos) currentId = sec.id;
     }
     navLinks.forEach((link) => {
-      link.classList.toggle('active', link.dataset.section === currentId);
+      const isCurrent = getSectionId(link) === currentId;
+      link.classList.toggle('active', isCurrent);
+      if (isCurrent) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
