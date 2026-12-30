@@ -26,8 +26,12 @@
       <h2 id="curtainTitle"><span id="curtainGreeting"></span> <br> <em>Jessica!</em></h2>
       <script>
         (function () {
-          var h = new Date().getHours();
-          var g = h >= 4 && h < 12 ? 'Good Morning' : h >= 12 && h < 17 ? 'Good Afternoon' : h >= 17 && h < 21 ? 'Good Evening' : 'Good Night';
+          var h = Number(new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            hourCycle: 'h23'
+          }).format(new Date()));
+          var g = h >= 4 && h < 11 ? 'Good Morning' : h >= 11 && h < 15 ? 'Good Afternoon' : h >= 15 && h < 18 ? 'Good Evening' : 'Good Night';
           document.getElementById('curtainGreeting').textContent = g;
         })();
       </script>
