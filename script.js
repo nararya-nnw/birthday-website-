@@ -22,9 +22,9 @@
     window.scrollTo(0, 0);
     root.style.scrollBehavior = previousScrollBehavior;
     introBackground.forEach((child) => { child.inert = false; });
+    openCurtainBtn?.blur();
     introCurtain?.setAttribute('aria-hidden', 'true');
     introCurtain?.classList.add('curtain-hide');
-    document.querySelector('.brand')?.focus({ preventScroll: true });
     burst(window.innerWidth / 2, window.innerHeight * 0.45, 130);
     if (!isPlaying && musicToggle) {
       musicToggle.click();
