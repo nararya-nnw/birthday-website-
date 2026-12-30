@@ -600,6 +600,10 @@ button {
   white-space: nowrap;
 }
 
+.brand:focus {
+  outline: none;
+}
+
 .brand-dot {
   width: 10px;
   height: 10px;
