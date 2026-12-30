@@ -1,0 +1,592 @@
+(() => {
+  'use strict';
+
+  // Cegah menu konteks dan aksi salin/potong pada konten halaman.
+  ['contextmenu', 'copy', 'cut'].forEach((eventName) => {
+    document.addEventListener(eventName, (event) => event.preventDefault());
+  });
+
+  // --- Intro Curtain (Grand Entrance) ---
+  const introCurtain = document.getElementById('introCurtain');
+  const openCurtainBtn = document.getElementById('openCurtainBtn');
+  openCurtainBtn?.addEventListener('click', () => {
+    introCurtain?.classList.add('curtain-hide');
+    burst(window.innerWidth / 2, window.innerHeight * 0.45, 130);
+    if (!isPlaying && musicToggle) {
+      musicToggle.click();
+    }
+  });
+
+  // --- Toast Helper ---
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  // --- Confetti Engine ---
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let pieces = [];
+  let raf = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth * window.devicePixelRatio;
+    canvas.height = window.innerHeight * window.devicePixelRatio;
+    ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function getThemeColors() {
+    const themePalettes = {
+      berry: ['#ff6b8b', '#ffb703', '#1fb8a6', '#8b5cf6', '#ff8e6e', '#ffd166', '#ec4899'],
+      sunset: ['#ff7b54', '#ffb26b', '#f45b69', '#ffd56b', '#2ec4b6', '#ff9f1c'],
+      mint: ['#10b981', '#06b6d4', '#a855f7', '#ec4899', '#f59e0b', '#34d399'],
+      candy: ['#f472b6', '#38bdf8', '#818cf8', '#facc15', '#34d399', '#fb7185'],
+      rosegold: ['#c96f98', '#e8b48c', '#b5838d', '#9d75cb', '#f0d2b6'],
+      midnight: ['#ff7597', '#a78bfa', '#ffd166', '#2dd4bf', '#ff9f68']
+    };
+    const currentTheme = document.body.dataset.theme || 'berry';
+    return themePalettes[currentTheme] || themePalettes.berry;
+  }
+
+  function burst(originX = window.innerWidth / 2, originY = window.innerHeight * 0.42, count = 110) {
+    const colors = getThemeColors();
+    for (let i = 0; i < count; i++) {
+      pieces.push({
+        x: originX,
+        y: originY,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -11 - 2,
+        size: Math.random() * 7 + 4,
+        life: 115 + Math.random() * 35,
+        maxLife: 150,
+        gravity: 0.18,
+        drag: 0.99,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.16,
+        shape: Math.random() > 0.65 ? 'circle' : 'rect'
+      });
+    }
+    if (!raf) animateConfetti();
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    pieces = pieces.filter((p) => p.life-- > 0);
+    for (const p of pieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity ?? 0.18;
+      p.vx *= p.drag ?? 0.99;
+      p.rot += p.vRot;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, p.life / 28);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      }
+      ctx.restore();
+    }
+    if (pieces.length) {
+      raf = requestAnimationFrame(animateConfetti);
+    } else {
+      cancelAnimationFrame(raf);
+      raf = null;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function fireworks(rounds = 5) {
+    for (let i = 0; i < rounds; i++) {
+      setTimeout(() => {
+        const fx = window.innerWidth * (0.2 + Math.random() * 0.6);
+        const fy = window.innerHeight * (0.2 + Math.random() * 0.35);
+        burst(fx, fy, 75);
+      }, i * 240);
+    }
+  }
+
+  // --- Scroll Progress, Active Nav & Back to Top ---
+  const scrollProgress = document.getElementById('scrollProgress');
+  const backToTop = document.getElementById('backToTop');
+  const navLinks = document.querySelectorAll('.nav a[data-section]');
+  const sections = [...navLinks].map((a) => document.getElementById(a.dataset.section)).filter(Boolean);
+
+  function onScroll() {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+    if (scrollProgress) scrollProgress.style.width = `${progress}%`;
+    backToTop?.classList.toggle('show', window.scrollY > 400);
+
+    const scrollPos = window.scrollY + 180;
+    let currentId = '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= scrollPos) currentId = sec.id;
+    }
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.dataset.section === currentId);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // --- Mobile Navigation ---
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileNav = document.getElementById('mobileNav');
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener('click', () => {
+      const open = mobileNav.classList.toggle('open');
+      themePopover?.classList.remove('open');
+      themeToggleBtn?.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+      mobileNav.setAttribute('aria-hidden', String(!open));
+    });
+    mobileNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileNav.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Buka menu');
+        mobileNav.setAttribute('aria-hidden', 'true');
+      });
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth <= 820) return;
+      mobileNav.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Buka menu');
+      mobileNav.setAttribute('aria-hidden', 'true');
+    });
+  }
+
+  // --- Scroll Reveal ---
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('visible'));
+  }
+
+  // --- Topbar Confetti & Hero Cheers ---
+  document.getElementById('confettiBtn')?.addEventListener('click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    burst(rect.left + rect.width / 2, rect.bottom + 10, 90);
+    showToast('Yeay! Selamat ulang tahun ke-26, Mbak Sisi! 🎉');
+  });
+
+  // --- Custom Theme Palette Switcher ---
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themePopover = document.getElementById('themePopover');
+  const themeOptions = [...document.querySelectorAll('.theme-option')];
+  const themeNames = {
+    berry: 'Berry Pop 🍓',
+    sunset: 'Sunset Peach 🍑',
+    mint: 'Mint & Lilac 🌿',
+    candy: 'Cotton Candy 🍭',
+    rosegold: 'Rose Gold ✨',
+    midnight: 'Midnight Glow 🌙'
+  };
+
+  function applyTheme(themeKey, notify = false) {
+    if (!themeNames[themeKey]) themeKey = 'berry';
+    if (themeKey === 'berry') {
+      document.body.removeAttribute('data-theme');
+    } else {
+      document.body.setAttribute('data-theme', themeKey);
+    }
+    themeOptions.forEach((opt) => {
+      opt.classList.toggle('active', opt.dataset.theme === themeKey);
+    });
+    try {
+      localStorage.setItem('dear_mbak_sisi_theme', themeKey);
+    } catch (_) {
+      // ignore storage errors
+    }
+    if (notify) {
+      showToast(`Tema diganti ke ${themeNames[themeKey]}`);
+    }
+  }
+
+  try {
+    const savedTheme = localStorage.getItem('dear_mbak_sisi_theme');
+    if (savedTheme) applyTheme(savedTheme, false);
+  } catch (_) {
+    // ignore storage errors
+  }
+
+  themeToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    mobileNav?.classList.remove('open');
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    menuToggle?.setAttribute('aria-label', 'Buka menu');
+    mobileNav?.setAttribute('aria-hidden', 'true');
+    const isOpen = themePopover?.classList.toggle('open');
+    themeToggleBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+  });
+
+  themeOptions.forEach((opt) => {
+    opt.addEventListener('click', () => {
+      const selected = opt.dataset.theme || 'berry';
+      applyTheme(selected, true);
+      themePopover?.classList.remove('open');
+      themeToggleBtn?.setAttribute('aria-expanded', 'false');
+      const rect = themeToggleBtn?.getBoundingClientRect();
+      if (rect) burst(rect.left + rect.width / 2, rect.bottom + 10, 45);
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (themePopover?.classList.contains('open') && !e.target.closest('#themeSwitcher')) {
+      themePopover.classList.remove('open');
+      themeToggleBtn?.setAttribute('aria-expanded', 'false');
+    }
+    if (mobileNav?.classList.contains('open') && !e.target.closest('#mobileNav, #menuToggle')) {
+      mobileNav.classList.remove('open');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      menuToggle?.setAttribute('aria-label', 'Buka menu');
+      mobileNav.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // --- Secret Easter Egg (Click Brand 3x) ---
+  const brandEl = document.querySelector('.brand');
+  let brandClicks = 0;
+  let brandResetTimer = null;
+  brandEl?.addEventListener('click', (e) => {
+    brandClicks += 1;
+    clearTimeout(brandResetTimer);
+    brandResetTimer = setTimeout(() => { brandClicks = 0; }, 1400);
+    if (brandClicks >= 3) {
+      e.preventDefault();
+      brandClicks = 0;
+      fireworks(5);
+      showToast('🤫 Psst! Sehat selalu ya, Mas Izzat, Mbak Sisi, dan dedek bayi ♡ — Nararya');
+    }
+  });
+
+  // --- Memory Gallery Lightbox ---
+  const memoryGrid = document.getElementById('memoryGrid');
+  const photoModal = document.getElementById('photoModal');
+  const lightboxFrame = document.getElementById('lightboxFrame');
+  const photoModalCounter = document.getElementById('photoModalCounter');
+  let currentPhotoIndex = 0;
+
+  function getMemoryCards() {
+    return [...(memoryGrid?.querySelectorAll('.memory') || [])];
+  }
+
+  function renderLightboxAt(index) {
+    const cards = getMemoryCards();
+    if (!cards.length || !photoModal || !lightboxFrame) return;
+    currentPhotoIndex = (index + cards.length) % cards.length;
+    const card = cards[currentPhotoIndex];
+    const img = card.querySelector('.photo img');
+    lightboxFrame.innerHTML = '';
+
+    if (img) {
+      const clone = document.createElement('img');
+      clone.src = img.src;
+      clone.alt = img.alt || 'Foto kenangan';
+      lightboxFrame.appendChild(clone);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'lightbox-placeholder';
+      placeholder.innerHTML = card.querySelector('.photo')?.innerHTML || '📷 Kenangan manis';
+      lightboxFrame.appendChild(placeholder);
+    }
+
+    if (photoModalCounter) {
+      photoModalCounter.textContent = `${currentPhotoIndex + 1} / ${cards.length}`;
+    }
+    photoModal.classList.add('show');
+  }
+
+  memoryGrid?.addEventListener('click', (e) => {
+    const card = e.target.closest('.memory');
+    if (!card) return;
+    const idx = getMemoryCards().indexOf(card);
+    renderLightboxAt(idx >= 0 ? idx : 0);
+  });
+
+  memoryGrid?.addEventListener('keydown', (e) => {
+    const card = e.target.closest('.memory');
+    if (!card || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    const idx = getMemoryCards().indexOf(card);
+    renderLightboxAt(idx >= 0 ? idx : 0);
+  });
+
+  document.getElementById('photoPrevBtn')?.addEventListener('click', () => {
+    renderLightboxAt(currentPhotoIndex - 1);
+  });
+  document.getElementById('photoNextBtn')?.addEventListener('click', () => {
+    renderLightboxAt(currentPhotoIndex + 1);
+  });
+
+  document.getElementById('closePhotoX')?.addEventListener('click', () => photoModal?.classList.remove('show'));
+  photoModal?.addEventListener('click', (e) => {
+    if (e.target === photoModal) photoModal.classList.remove('show');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!photoModal?.classList.contains('show')) return;
+    if (e.key === 'ArrowLeft') renderLightboxAt(currentPhotoIndex - 1);
+    if (e.key === 'ArrowRight') renderLightboxAt(currentPhotoIndex + 1);
+  });
+
+  // --- Interactive Birthday Cake ---
+  const candles = [...document.querySelectorAll('.candle')];
+  const blowAllBtn = document.getElementById('blowAllBtn');
+  const relightBtn = document.getElementById('relightBtn');
+  const cakeMessage = document.getElementById('cakeMessage');
+
+  function updateCakeState() {
+    const remaining = candles.filter((c) => !c.classList.contains('out')).length;
+    if (remaining === 0) {
+      if (cakeMessage) {
+        cakeMessage.textContent = 'Yaaay! Semua lilin padam! Semoga Mbak Sisi sehat selalu, lancar sampai persalinan di bulan Februari nanti, dan semua doa baiknya terkabul! Aamiin ✨🎂';
+      }
+      blowAllBtn?.classList.add('hidden');
+      relightBtn?.classList.remove('hidden');
+      fireworks(5);
+    } else {
+      if (cakeMessage) {
+        cakeMessage.textContent = `Masih ada ${remaining} lilin menyala, klik lilinnya untuk meniup! 🕯️`;
+      }
+      blowAllBtn?.classList.remove('hidden');
+      relightBtn?.classList.add('hidden');
+    }
+  }
+
+  candles.forEach((candle) => {
+    candle.addEventListener('click', () => {
+      if (!candle.classList.contains('out')) {
+        candle.classList.add('out');
+        updateCakeState();
+      }
+    });
+  });
+
+  blowAllBtn?.addEventListener('click', () => {
+    candles.forEach((c, idx) => {
+      setTimeout(() => {
+        c.classList.add('out');
+        if (idx === candles.length - 1) updateCakeState();
+      }, idx * 90);
+    });
+  });
+
+  relightBtn?.addEventListener('click', () => {
+    candles.forEach((c) => c.classList.remove('out'));
+    if (cakeMessage) {
+      cakeMessage.textContent = 'Ada 5 lilin menyala, ucapkan doa terbaikmu lalu tiup ya! 🎂';
+    }
+    blowAllBtn?.classList.remove('hidden');
+    relightBtn?.classList.add('hidden');
+  });
+
+  // --- Candlelight Mode ---
+  const candlelightBtn = document.getElementById('candlelightBtn');
+  candlelightBtn?.addEventListener('click', () => {
+    const isDim = document.body.classList.toggle('candlelight');
+    candlelightBtn.classList.toggle('active', isDim);
+    candlelightBtn.setAttribute('aria-pressed', String(isDim));
+    candlelightBtn.textContent = isDim ? 'Nyalakan Lampu 💡' : 'Redupkan Lampu 🌙';
+    showToast(isDim ? 'Suasana lilin dinyalakan ✨🕯️' : 'Lampu dinyalakan kembali 💡');
+  });
+
+  // --- Interactive Envelope Letter ---
+  const envelopeClosed = document.getElementById('envelopeClosed');
+  const letterContent = document.getElementById('letterContent');
+  document.getElementById('openLetterBtn')?.addEventListener('click', () => {
+    envelopeClosed?.classList.add('hidden');
+    letterContent?.classList.remove('hidden', 'is-open');
+    void letterContent?.offsetWidth;
+    letterContent?.classList.add('is-open');
+    burst(window.innerWidth / 2, window.innerHeight * 0.5, 65);
+  });
+
+  document.getElementById('foldLetterBtn')?.addEventListener('click', () => {
+    letterContent?.classList.add('hidden');
+    letterContent?.classList.remove('is-open');
+    envelopeClosed?.classList.remove('hidden');
+  });
+
+  // --- Back to Top ---
+  backToTop?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // --- Touch Ripple on Buttons ---
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.primary, .secondary-pill, .icon-btn, .wax-seal, .fold-btn, .theme-option');
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'btn-ripple';
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 550);
+  });
+
+  // --- Pastel Tap Halo (Dual-Tone Rings + Stars + Rapid-Tap Combo) ---
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let haloColorIdx = 0;
+    let tapComboCount = 0;
+    let tapComboTimer = null;
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, a, input, .memory, .modal-card, .theme-popover')) return;
+      const palette = getThemeColors();
+      const color1 = palette[haloColorIdx % palette.length];
+      const color2 = palette[(haloColorIdx + 1) % palette.length];
+      haloColorIdx += 1;
+
+      tapComboCount += 1;
+      clearTimeout(tapComboTimer);
+      tapComboTimer = setTimeout(() => { tapComboCount = 0; }, 550);
+      const isCombo = tapComboCount >= 3;
+      if (isCombo) {
+        tapComboCount = 0;
+        burst(e.clientX, e.clientY, 26);
+      }
+
+      const halo = document.createElement('div');
+      halo.className = isCombo ? 'tap-halo is-combo' : 'tap-halo';
+      halo.style.left = `${e.clientX}px`;
+      halo.style.top = `${e.clientY}px`;
+      halo.style.setProperty('--halo-color', color1);
+      halo.style.setProperty('--halo-color-2', color2);
+
+      const core = document.createElement('span');
+      core.className = 'halo-core';
+      const outer = document.createElement('span');
+      outer.className = 'halo-ring';
+      const inner = document.createElement('span');
+      inner.className = 'halo-ring inner';
+      halo.append(core, outer, inner);
+
+      const particleCount = isCombo ? 10 : 8;
+      const baseAngle = Math.random() * 45;
+      for (let i = 0; i < particleCount; i++) {
+        const dot = document.createElement('span');
+        const isStar = i % 2 === 0;
+        dot.className = isStar ? 'halo-dot star' : 'halo-dot';
+        dot.style.setProperty('--dot-angle', `${baseAngle + i * (360 / particleCount)}deg`);
+        dot.style.setProperty('--dot-color', isStar ? color1 : color2);
+        dot.style.setProperty('--dot-dist', `${-(isCombo ? 74 : 58) - Math.round(Math.random() * 14)}px`);
+        dot.style.setProperty('--dot-dur', `${(isCombo ? 0.82 : 0.72) + Math.random() * 0.12}s`);
+        halo.appendChild(dot);
+      }
+
+      document.body.appendChild(halo);
+      setTimeout(() => halo.remove(), isCombo ? 960 : 840);
+    });
+  }
+
+  // --- Cursor Sparkle Trail (Desktop) ---
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  if (!prefersReducedMotion && !isCoarsePointer) {
+    const sparkleChars = ['✦', '✧', '♡', '✿', '⋆'];
+    const sparkleColors = ['#ff6b8b', '#ffb703', '#1fb8a6', '#8b5cf6', '#ff8e6e'];
+    let lastSparkleTime = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      const now = performance.now();
+      if (now - lastSparkleTime < 55) return;
+      lastSparkleTime = now;
+
+      const sp = document.createElement('span');
+      sp.className = 'cursor-sparkle';
+      sp.textContent = sparkleChars[Math.floor(Math.random() * sparkleChars.length)];
+      sp.style.left = `${e.clientX}px`;
+      sp.style.top = `${e.clientY}px`;
+      sp.style.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 750);
+    }, { passive: true });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      photoModal?.classList.remove('show');
+      themePopover?.classList.remove('open');
+      themeToggleBtn?.setAttribute('aria-expanded', 'false');
+      mobileNav?.classList.remove('open');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      menuToggle?.setAttribute('aria-label', 'Buka menu');
+      mobileNav?.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // --- Music Player ---
+  const musicToggle = document.getElementById('musicToggle');
+  const musicLabel = document.getElementById('musicLabel');
+  const bgMusic = document.getElementById('bgMusic');
+  let isPlaying = false;
+
+  musicToggle?.addEventListener('click', () => {
+    if (!bgMusic) {
+      showToast('File musik tidak ditemukan.');
+      return;
+    }
+
+    if (!isPlaying) {
+      bgMusic.volume = 0.6;
+      const playPromise = bgMusic.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            isPlaying = true;
+            musicToggle.classList.add('playing');
+            if (musicLabel) musicLabel.textContent = 'Music';
+            showToast('Musik sedang diputar 🎵');
+          })
+          .catch(() => {
+            isPlaying = false;
+            musicToggle.classList.remove('playing');
+            showToast('Musik tidak dapat diputar di browser ini.');
+          });
+      } else {
+        isPlaying = true;
+        musicToggle.classList.add('playing');
+      }
+    } else {
+      bgMusic.pause();
+      isPlaying = false;
+      musicToggle.classList.remove('playing');
+      if (musicLabel) musicLabel.textContent = 'Music';
+      showToast('Musik dijeda 🔇');
+    }
+  });
+})();

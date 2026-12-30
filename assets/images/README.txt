@@ -1,0 +1,1 @@
+Foto galeri website disimpan di subfolder memories/.

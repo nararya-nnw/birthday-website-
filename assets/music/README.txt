@@ -1,0 +1,1 @@
+File musik latar yang dipakai website: lagu.mp3. Pemutaran dimulai setelah pengunjung menekan tombol musik.

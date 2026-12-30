@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ff6b8b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dear Jessica ♡ · Happy 26th Birthday!">
+  <meta property="og:description" content="Halaman ulang tahun spesial penuh warna untuk Jessica Nanda Syafitri (Mbak Sisi) yang ke-26.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff6b8b'/%3E%3Cstop offset='100%25' stop-color='%23ffb703'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
+  <title>Dear Jessica ♡ · 26th Birthday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Intro Curtain (Grand Entrance) -->
+  <div class="intro-curtain" id="introCurtain" role="dialog" aria-modal="true" aria-labelledby="curtainTitle">
+    <div class="curtain-petals" aria-hidden="true">
+      <span>🌸</span><span>✿</span><span>🌸</span><span>✿</span><span>🌸</span><span>✿</span>
+    </div>
+    <div class="curtain-card">
+      <div class="curtain-sparkles" aria-hidden="true">🌸 ✨ 🎀 🦋</div>
+      <div class="curtain-badge">Special Delivery · 26th Birthday</div>
+      <h2 id="curtainTitle"><span id="curtainGreeting"></span> <br> <em>Jessica!</em></h2>
+      <script>
+        (function () {
+          var h = new Date().getHours();
+          var g = h >= 4 && h < 12 ? 'Good Morning' : h >= 12 && h < 17 ? 'Good Afternoon' : h >= 17 && h < 21 ? 'Good Evening' : 'Good Night';
+          document.getElementById('curtainGreeting').textContent = g;
+        })();
+      </script>
+      <p>Ada kado digital kecil yang dirangkai khusus untuk merayakan babak baru di hidupmu.</p>
+      <button class="primary curtain-btn" id="openCurtainBtn" type="button">
+        Buka Kejutan 💌
+      </button>
+      <small class="curtain-hint">Tips: Tingkatkan volume 🎵</small>
+    </div>
+  </div>
+
+  <!-- Falling petals stay in the background throughout the page -->
+  <div class="page-petals" aria-hidden="true">
+    <span>🌸</span><span>✿</span><span>🌸</span><span>✿</span><span>🌸</span><span>✿</span>
+    <span>🌸</span><span>✿</span><span>🌸</span><span>✿</span>
+  </div>
+
+  <!-- Scroll progress bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"><span class="scroll-tip">✨</span></div>
+
+  <!-- Confetti & Sparkle Canvas -->
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <!-- Ambient colorful background blobs -->
+  <div class="bg-blobs" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="blob b4"></span>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar" id="topbar">
+    <a href="#home" class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      dear Jessica <span class="heart-beat">♡</span>
+    </a>
+
+    <nav class="nav" id="mainNav" aria-label="Navigasi utama">
+      <a href="#hello" data-section="hello">Note</a>
+      <a href="#cake" data-section="cake">Cake</a>
+      <a href="#memories" data-section="memories">Memories</a>
+      <a href="#letter" data-section="letter">Letter</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="theme-switcher" id="themeSwitcher">
+        <button class="icon-btn theme-btn" id="themeToggleBtn" type="button" aria-label="Pilih tema warna" aria-expanded="false" title="Ganti Tema Warna">
+          <span aria-hidden="true">🎨</span>
+          <span class="theme-label">Tema</span>
+          <span class="theme-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="theme-popover" id="themePopover" role="menu" aria-label="Pilihan tema warna">
+          <div class="theme-popover-title">Pilih Tema Warna ✨</div>
+          <button class="theme-option active" type="button" data-theme="berry" role="menuitem">
+            <span class="swatch-group">
+              <i style="background:#ff6b8b"></i><i style="background:#ffb703"></i><i style="background:#8b5cf6"></i>
+            </span>
+            <span class="theme-name">Berry Pop</span>
+            <span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-option" type="button" data-theme="sunset" role="menuitem">
+            <span class="swatch-group">
+              <i style="background:#ff7b54"></i><i style="background:#ffb26b"></i><i style="background:#f45b69"></i>
+            </span>
+            <span class="theme-name">Sunset Peach</span>
+            <span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-option" type="button" data-theme="mint" role="menuitem">
+            <span class="swatch-group">
+              <i style="background:#10b981"></i><i style="background:#a855f7"></i><i style="background:#06b6d4"></i>
+            </span>
+            <span class="theme-name">Mint &amp; Lilac</span>
+            <span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-option" type="button" data-theme="candy" role="menuitem">
+            <span class="swatch-group">
+              <i style="background:#f472b6"></i><i style="background:#38bdf8"></i><i style="background:#818cf8"></i>
+            </span>
+            <span class="theme-name">Cotton Candy</span>
+            <span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-option" type="button" data-theme="rosegold" role="menuitem">
+            <span class="swatch-group">
+              <i style="background:#d47fa6"></i><i style="background:#e8b48c"></i><i style="background:#9d75cb"></i>
+            </span>
+            <span class="theme-name">Rose Gold</span>
+            <span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-option" type="button" data-theme="midnight" role="menuitem">
+            <span class="swatch-group">
+              <i style="background:#1a122e"></i><i style="background:#ff7597"></i><i style="background:#ffd166"></i>
+            </span>
+            <span class="theme-name">Midnight Glow</span>
+            <span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+      <button class="icon-btn" id="musicToggle" type="button" aria-label="Putar atau jeda musik ulang tahun" title="Musik Ulang Tahun 🎵">
+        <span class="music-icon">🎵</span>
+        <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="music-label" id="musicLabel">Music</span>
+      </button>
+      <button class="icon-btn confetti-btn" id="confettiBtn" type="button" aria-label="Sebar konfeti" title="Sebar Konfeti! 🎉">
+        🎉
+      </button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Nav -->
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <a href="#hello">💌 A Little Note</a>
+    <a href="#cake">🎂 Birthday Cake</a>
+    <a href="#memories">📸 Our Memories</a>
+    <a href="#letter">✉️ A Letter For You</a>
+  </div>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+      <div class="hero-balloons" aria-hidden="true">
+        <span class="balloon bl-1"></span>
+        <span class="balloon bl-2"></span>
+        <span class="balloon bl-3"></span>
+        <span class="balloon bl-4"></span>
+      </div>
+      <div class="floating-stickers" aria-hidden="true">
+        <span class="sticker s1">🌸</span>
+        <span class="sticker s2">🎈</span>
+        <span class="sticker s3">✨</span>
+        <span class="sticker s4">🎀</span>
+        <span class="sticker s5">🍓</span>
+        <span class="sticker s6">🦋</span>
+      </div>
+
+      <div class="hero-inner reveal">
+        <div class="eyebrow-badge">
+          <span class="pulse-dot"></span>
+          a colorful little world, made just for you
+        </div>
+
+        <h1>
+          Happy 26th,<br>
+          <em>Jessica Nanda Syafitri!</em>
+        </h1>
+
+        <p class="hero-desc">
+          Hari ini, satu ruang kecil penuh warna di internet dibuat khusus untuk merayakan sosok spesial:
+          <strong>Jessica Nanda Syafitri</strong>. Selamat ulang tahun ke-26 untuk kakak terbaik sekaligus calon ibu hebat! ✨
+        </p>
+
+        <div class="hero-badges">
+          <span class="pill pill-mint">🌈 Chapter 26 · Soon to be Mom</span>
+        </div>
+
+        <div class="hero-cta">
+          <button class="primary btn-glow" type="button" onclick="document.querySelector('#hello').scrollIntoView({behavior:'smooth'})">
+            Open your little surprise ↓
+          </button>
+        </div>
+
+        <!-- Milestone Fun Stats -->
+        <div class="milestone-strip">
+          <div class="milestone-item c-pink">
+            <strong>26</strong>
+            <span>Tahun bersinar</span>
+          </div>
+          <div class="milestone-item c-amber">
+            <strong>312</strong>
+            <span>Bulan penuh cerita</span>
+          </div>
+          <div class="milestone-item c-teal">
+            <strong>9.490+</strong>
+            <span>Hari jadi kakak keren</span>
+          </div>
+          <div class="milestone-item c-violet">
+            <strong>∞</strong>
+            <span>Doa baik untukmu</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span>✿</span></div>
+
+    <!-- CHAPTER 1: A LITTLE NOTE -->
+    <section class="section" id="hello">
+      <div class="section-head reveal">
+        <div class="eyebrow">chapter one · a little note</div>
+        <h2>It's your special day!</h2>
+        <p>Some people make ordinary days feel a whole lot brighter. You're definitely one of them.</p>
+      </div>
+
+      <div class="intro-card scrapbook-card reveal">
+        <span class="corner-sticker cs-tl" aria-hidden="true">🎀</span>
+        <span class="corner-sticker cs-br" aria-hidden="true">🌸</span>
+        <div class="card-ribbon" aria-hidden="true">🌷 26th Chapter</div>
+        <div class="script">Happy 26th Birthday! ♡</div>
+        <p>
+          Selamat bertambah usia, <strong>Mbak Sisi</strong>! <br> 26 tahun bukan sekadar angka baru,
+          melainkan awal dari banyak cerita indah bersama keluarga kecil yang sedang Mbak bangun.
+          Semoga hari-hari ke depan dipenuhi tawa yang lepas, hati yang lapang, dan kebahagiaan yang nggak pernah habis. 🤍
+        </p>
+    
+        <div class="note-tags">
+          <span>💖 Stay Kind</span>
+          <span>🌟 Stay Radiant</span>
+          <span>👶 Healthy Baby &amp; Mom</span>
+          <span>🏡 Happy Little Family</span>
+        </div>
+      </div>
+
+      <div class="baby-banner reveal">
+        <span class="baby-icon" aria-hidden="true">👶</span>
+        <div class="baby-text">
+          <strong>Counting Down to February ✨</strong>
+          <span>Menanti kehadiran si kecil · Sehat-sehat terus ya, Mbak &amp; dedek bayi! 🤍</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span>🎂</span></div>
+
+    <!-- INTERACTIVE BIRTHDAY CAKE -->
+    <section class="section" id="cake">
+      <div class="section-head reveal">
+        <div class="eyebrow">make a wish · interactive cake</div>
+        <h2>Blow out your 26th candles!</h2>
+        <p>Klik setiap lilin untuk meniupnya, atau tekan tombol di bawah untuk meniup semuanya sekaligus.</p>
+      </div>
+
+      <div class="cake-stage reveal">
+        <div class="cake-stars" aria-hidden="true">
+          <span>✦</span><span>✧</span><span>★</span><span>✦</span><span>✧</span><span>✦</span>
+          <span>★</span><span>✧</span><span>✦</span><span>✧</span><span>★</span><span>✦</span>
+          <span>✧</span><span>✦</span><span>★</span><span>✧</span>
+        </div>
+        <div class="cake-wrapper" id="cakeWrapper">
+          <div class="candles-row" id="candlesRow">
+            <button class="candle" type="button" data-candle="1" aria-label="Tiup lilin 1">
+              <span class="flame"></span>
+              <span class="smoke"></span>
+              <span class="wick"></span>
+              <span class="candle-body cb-1"></span>
+            </button>
+            <button class="candle" type="button" data-candle="2" aria-label="Tiup lilin 2">
+              <span class="flame"></span>
+              <span class="smoke"></span>
+              <span class="wick"></span>
+              <span class="candle-body cb-2"></span>
+            </button>
+            <button class="candle" type="button" data-candle="3" aria-label="Tiup lilin 3">
+              <span class="flame"></span>
+              <span class="smoke"></span>
+              <span class="wick"></span>
+              <span class="candle-body cb-3"></span>
+            </button>
+            <button class="candle" type="button" data-candle="4" aria-label="Tiup lilin 4">
+              <span class="flame"></span>
+              <span class="smoke"></span>
+              <span class="wick"></span>
+              <span class="candle-body cb-4"></span>
+            </button>
+            <button class="candle" type="button" data-candle="5" aria-label="Tiup lilin 5">
+              <span class="flame"></span>
+              <span class="smoke"></span>
+              <span class="wick"></span>
+              <span class="candle-body cb-5"></span>
+            </button>
+          </div>
+
+          <div class="cake-top-tier">
+            <div class="icing-drips">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="sprinkles" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span class="cake-badge">26</span>
+          </div>
+          <div class="cake-bottom-tier">
+            <div class="icing-drips bottom">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="sprinkles bottom-sprinkles" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="cake-plate"></div>
+        </div>
+
+        <div class="cake-controls">
+          <button class="primary" id="blowAllBtn" type="button">Tiup Semua Lilin 🌬️🕯️</button>
+          <button class="secondary-pill hidden" id="relightBtn" type="button">Nyalakan Lagi ✨</button>
+          <button class="secondary-pill candlelight-btn" id="candlelightBtn" type="button" aria-pressed="false">Redupkan Lampu 🌙</button>
+        </div>
+        <div class="cake-message" id="cakeMessage" aria-live="polite">
+          Ada 5 lilin menyala, ucapkan doa terbaikmu lalu tiup ya! 🎂
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span>📸</span></div>
+
+    <!-- CHAPTER 2: OUR LITTLE MEMORIES -->
+    <section class="section" id="memories">
+      <div class="section-head reveal">
+        <div class="eyebrow">chapter two · little moments</div>
+        <h2>Our little memories</h2>
+        <p>Some moments deserve a colorful place to stay. Klik kartu foto untuk melihat lebih besar!</p>
+      </div>
+
+      <div class="memory-grid reveal" id="memoryGrid">
+        <div class="memory" style="--tilt:-2.5deg" role="button" tabindex="0" aria-label="Buka foto kenangan 1">
+          <div class="washi-tape tape-pink" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-01-ulang-tahun.jpeg" alt="Pesta ulang tahun masa kecil" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:2deg" role="button" tabindex="0" aria-label="Buka foto kenangan 2">
+          <div class="washi-tape tape-amber" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-02-wahana.jpeg" alt="Bermain bersama di wahana" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:-1.5deg" role="button" tabindex="0" aria-label="Buka foto kenangan 3">
+          <div class="washi-tape tape-teal" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-03-potret-kakak-adik.jpeg" alt="Potret kakak dan adik saat kecil" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:1.8deg" role="button" tabindex="0" aria-label="Buka foto kenangan 4">
+          <div class="washi-tape tape-pink" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-04-bersama-adik.jpeg" alt="Kenangan bersama adik" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:-2deg" role="button" tabindex="0" aria-label="Buka foto kenangan 5">
+          <div class="washi-tape tape-amber" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-05-lebaran-keluarga.jpeg" alt="Momen Lebaran bersama keluarga" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:2.3deg" role="button" tabindex="0" aria-label="Buka foto kenangan 6">
+          <div class="washi-tape tape-teal" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-06-ulang-tahun-bersama.jpeg" alt="Ulang tahun bersama saudara" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:-1.8deg" role="button" tabindex="0" aria-label="Buka foto kenangan 7">
+          <div class="washi-tape tape-pink" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-07-kakak-adik.jpeg" alt="Potret kakak dan adik tersenyum" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:1.5deg" role="button" tabindex="0" aria-label="Buka foto kenangan 8">
+          <div class="washi-tape tape-amber" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-08-bersama-ibu.jpeg" alt="Kenangan bersama ibu" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:-2.2deg" role="button" tabindex="0" aria-label="Buka foto kenangan 9">
+          <div class="washi-tape tape-teal" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-09-pesta-ulang-tahun.jpeg" alt="Pesta ulang tahun masa kecil dengan hiasan" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:1.7deg" role="button" tabindex="0" aria-label="Buka foto kenangan 10">
+          <div class="washi-tape tape-pink" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-10-bercanda-bersama.jpeg" alt="Momen bercanda bersama" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:-1.6deg" role="button" tabindex="0" aria-label="Buka foto kenangan 11">
+          <div class="washi-tape tape-amber" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-11-ulang-tahun-ayah.jpeg" alt="Momen ulang tahun bersama ayah" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:2deg" role="button" tabindex="0" aria-label="Buka foto kenangan 12">
+          <div class="washi-tape tape-teal" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-12-bersantai.jpeg" alt="Bersantai bersama di rumah" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:-2deg" role="button" tabindex="0" aria-label="Buka foto kenangan 13">
+          <div class="washi-tape tape-pink" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-13-potret-keluarga.jpeg" alt="Potret keluarga di luar rumah" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="memory" style="--tilt:1.6deg" role="button" tabindex="0" aria-label="Buka foto kenangan 14">
+          <div class="washi-tape tape-amber" aria-hidden="true"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-14-hari-raya.jpeg" alt="Potret keluarga saat hari raya" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"><span>💌</span></div>
+
+    <!-- CHAPTER 3: A LITTLE LETTER (INTERACTIVE ENVELOPE) -->
+    <section class="section" id="letter">
+      <div class="section-head reveal">
+        <div class="eyebrow">chapter three · from your sibling</div>
+        <h2>A little letter for you</h2>
+        <p>Ada beberapa hal yang mungkin lebih mudah ditulis daripada diucapkan langsung.</p>
+      </div>
+
+      <div class="envelope-stage reveal">
+        <div class="envelope-card" id="envelopeCard">
+          <div class="envelope-closed" id="envelopeClosed">
+            <div class="envelope-flap"></div>
+            <div class="envelope-body">
+              <div class="envelope-postmark" aria-hidden="true">SPECIAL<br>DELIVERY<br>· 26 ·</div>
+              <div class="envelope-stamp">26♡</div>
+              <p class="envelope-to">To: <br> <span>Mbak Sisi <br> (Jessica Nanda Syafitri)</span></p>
+              <button class="wax-seal" id="openLetterBtn" type="button" aria-label="Buka amplop surat">
+                <span>Open 💌</span>
+              </button>
+            </div>
+          </div>
+
+          <article class="letter-wrap scrapbook-card hidden" id="letterContent">
+            <span class="corner-sticker cs-tl" aria-hidden="true">✨</span>
+            <span class="corner-sticker cs-br" aria-hidden="true">💗</span>
+            <div class="letter-top-bar">
+              <span class="letter-date">26th Birthday Edition · Special Keepsake</span>
+              <button class="fold-btn" id="foldLetterBtn" type="button">Lipat Amplop ✉️</button>
+            </div>
+            <h3>Dear Mbak Sisi,</h3>
+            <p>
+              Selamat ulang tahun, Mbak! Terima kasih sudah menjadi kakak yang punya tempat tersendiri dalam hidupku.
+              Mungkin aku bukan adik yang paling pandai mengungkapkan rasa sayang, kadang lebih sering bercanda
+              atau usil daripada bilang terima kasih. Tapi percayalah, aku selalu mendoakan yang terbaik buat Mbak.
+            </p>
+            <p>
+              Di usia 26 ini, semoga setiap hal yang sedang Mbak perjuangkan perlahan menemukan jalannya, dan di setiap
+              hari yang terasa berat selalu ada alasan kecil untuk tersenyum lagi.
+            </p>
+            <p>
+              Apalagi sekarang Mbak sedang menanti kelahiran si kecil di bulan Februari nanti. Jangan lupa istirahat yang cukup
+              dan jaga kesehatan ya, Mbak. Semoga kehamilan hingga persalinannya nanti diberi kelancaran yaa, serta keluarga mbak selalu dalam lindungan-Nya.
+            </p>
+            <p>
+              Semoga panjang umur, sehat selalu, makin berbakti kepada Mas Izzat, makin banyak dan berkah rezekinya, semoga hidup Mbak dan keluarga Mbak selalu dikelilingi orang-orang baik, Aamiin. 
+              Terima kasih sudah menjadi Mbak Sisi yang kami kenal selama ini. Keep being you, because you're already special.
+            </p>
+            <p>
+              Oh iya, hadiah ini mungkin nggak bisa dipajang di meja atau dipakai jalan-jalan, tapi bisa dibuka kapan pun Mbak butuh, azzeekk.
+            </p>
+            <div class="signature">With lots of love, your little sibling ♡</div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-hearts" aria-hidden="true">🌸 💖 ✨ 🎀 🦋</div>
+    Especially for <strong>Jessica Nanda Syafitri </strong> · 26th Birthday<br>
+    © 2026 <strong>Nararya Nanda Wiydha</strong> · Made with ♡, colorful code, and lots of love.
+  </footer>
+
+  <!-- Photo Lightbox Modal -->
+  <div class="modal" id="photoModal" role="dialog" aria-modal="true" aria-label="Pratinjau foto kenangan">
+    <div class="modal-card photo-modal-card">
+      <button class="close" id="closePhotoX" type="button" aria-label="Tutup pratinjau">×</button>
+      <div class="lightbox-stage">
+        <button class="lightbox-nav prev" id="photoPrevBtn" type="button" aria-label="Foto sebelumnya">‹</button>
+        <div class="lightbox-frame" id="lightboxFrame"></div>
+        <button class="lightbox-nav next" id="photoNextBtn" type="button" aria-label="Foto berikutnya">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <span class="lightbox-counter" id="photoModalCounter"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Back to Top Button -->
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas">↑</button>
+
+  <!-- Background Music -->
+  <audio id="bgMusic" src="assets/music/lagu.mp3" loop preload="none"></audio>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
