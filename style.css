@@ -598,10 +598,12 @@ button {
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .brand:focus {
-  outline: none;
+  outline: 0 !important;
+  box-shadow: none !important;
 }
 
 .brand-dot {
