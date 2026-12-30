@@ -1980,6 +1980,7 @@ footer {
 }
 
 @media (max-width: 520px) {
+  .hero { padding: 80px 16px 70px; }
   .topbar {
     top: 8px;
     width: calc(100% - 16px);

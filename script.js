@@ -10,6 +10,13 @@
   const introCurtain = document.getElementById('introCurtain');
   const openCurtainBtn = document.getElementById('openCurtainBtn');
   openCurtainBtn?.addEventListener('click', () => {
+    // Browsers may restore the previous scroll position after a reload.
+    // Reset it before dismissing the curtain so every reveal starts at the top.
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previousScrollBehavior;
     introCurtain?.classList.add('curtain-hide');
     burst(window.innerWidth / 2, window.innerHeight * 0.45, 130);
     if (!isPlaying && musicToggle) {
