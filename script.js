@@ -9,6 +9,9 @@
   // --- Intro Curtain (Grand Entrance) ---
   const introCurtain = document.getElementById('introCurtain');
   const openCurtainBtn = document.getElementById('openCurtainBtn');
+  const introBackground = [...document.body.children].filter((child) => child !== introCurtain);
+  introBackground.forEach((child) => { child.inert = true; });
+  openCurtainBtn?.focus({ preventScroll: true });
   openCurtainBtn?.addEventListener('click', () => {
     // Browsers may restore the previous scroll position after a reload.
     // Reset it before dismissing the curtain so every reveal starts at the top.
@@ -18,11 +21,19 @@
     root.classList.remove('intro-locked');
     window.scrollTo(0, 0);
     root.style.scrollBehavior = previousScrollBehavior;
+    introBackground.forEach((child) => { child.inert = false; });
+    introCurtain?.setAttribute('aria-hidden', 'true');
     introCurtain?.classList.add('curtain-hide');
+    document.querySelector('.brand')?.focus({ preventScroll: true });
     burst(window.innerWidth / 2, window.innerHeight * 0.45, 130);
     if (!isPlaying && musicToggle) {
       musicToggle.click();
     }
+  });
+  introCurtain?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+    openCurtainBtn?.focus();
   });
 
   // --- Toast Helper ---
@@ -166,9 +177,11 @@
       const open = mobileNav.classList.toggle('open');
       themePopover?.classList.remove('open');
       themeToggleBtn?.setAttribute('aria-expanded', 'false');
+      themePopover?.setAttribute('aria-hidden', 'true');
       menuToggle.setAttribute('aria-expanded', String(open));
       menuToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
       mobileNav.setAttribute('aria-hidden', String(!open));
+      if (open) mobileNav.querySelector('a')?.focus({ preventScroll: true });
     });
     mobileNav.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
@@ -176,6 +189,7 @@
         menuToggle.setAttribute('aria-expanded', 'false');
         menuToggle.setAttribute('aria-label', 'Buka menu');
         mobileNav.setAttribute('aria-hidden', 'true');
+        menuToggle.focus({ preventScroll: true });
       });
     });
     window.addEventListener('resize', () => {
@@ -235,6 +249,7 @@
     }
     themeOptions.forEach((opt) => {
       opt.classList.toggle('active', opt.dataset.theme === themeKey);
+      opt.setAttribute('aria-pressed', String(opt.dataset.theme === themeKey));
     });
     try {
       localStorage.setItem('dear_mbak_sisi_theme', themeKey);
@@ -261,6 +276,8 @@
     mobileNav?.setAttribute('aria-hidden', 'true');
     const isOpen = themePopover?.classList.toggle('open');
     themeToggleBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+    themePopover?.setAttribute('aria-hidden', String(!isOpen));
+    if (isOpen) themeOptions[0]?.focus({ preventScroll: true });
   });
 
   themeOptions.forEach((opt) => {
@@ -269,6 +286,8 @@
       applyTheme(selected, true);
       themePopover?.classList.remove('open');
       themeToggleBtn?.setAttribute('aria-expanded', 'false');
+      themePopover?.setAttribute('aria-hidden', 'true');
+      themeToggleBtn?.focus({ preventScroll: true });
       const rect = themeToggleBtn?.getBoundingClientRect();
       if (rect) burst(rect.left + rect.width / 2, rect.bottom + 10, 45);
     });
@@ -278,6 +297,7 @@
     if (themePopover?.classList.contains('open') && !e.target.closest('#themeSwitcher')) {
       themePopover.classList.remove('open');
       themeToggleBtn?.setAttribute('aria-expanded', 'false');
+      themePopover.setAttribute('aria-hidden', 'true');
     }
     if (mobileNav?.classList.contains('open') && !e.target.closest('#mobileNav, #menuToggle')) {
       mobileNav.classList.remove('open');
@@ -309,25 +329,66 @@
   const lightboxFrame = document.getElementById('lightboxFrame');
   const photoModalCounter = document.getElementById('photoModalCounter');
   let currentPhotoIndex = 0;
+  let swipeStart = null;
+  let lightboxRenderVersion = 0;
 
   function getMemoryCards() {
     return [...(memoryGrid?.querySelectorAll('.memory') || [])];
   }
 
-  function renderLightboxAt(index) {
+  function renderLightboxAt(index, direction = 0) {
     const cards = getMemoryCards();
     if (!cards.length || !photoModal || !lightboxFrame) return;
+    const wasOpen = photoModal.classList.contains('show');
+    const renderVersion = ++lightboxRenderVersion;
     currentPhotoIndex = (index + cards.length) % cards.length;
     const card = cards[currentPhotoIndex];
     const img = card.querySelector('.photo img');
-    lightboxFrame.innerHTML = '';
 
     if (img) {
+      const source = img.currentSrc || img.src;
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = source;
+      if (!preload.complete || !preload.naturalWidth) {
+        preload.addEventListener('load', () => {
+          if (renderVersion === lightboxRenderVersion) renderLightboxAt(index, direction);
+        }, { once: true });
+        return;
+      }
+
+      photoModal.classList.add('show');
+      photoModal.setAttribute('aria-hidden', 'false');
+      const availableWidth = lightboxFrame.clientWidth || Math.max(1, window.innerWidth - 160);
+      const availableHeight = lightboxFrame.clientHeight || Math.max(1, window.innerHeight - 150);
+      const scale = Math.min(
+        availableWidth / preload.naturalWidth,
+        availableHeight / preload.naturalHeight,
+        1
+      );
       const clone = document.createElement('img');
-      clone.src = img.src;
+      clone.src = source;
       clone.alt = img.alt || 'Foto kenangan';
+      clone.className = 'lightbox-photo';
+      clone.style.width = `${Math.round(preload.naturalWidth * scale)}px`;
+      clone.style.height = `${Math.round(preload.naturalHeight * scale)}px`;
+      if (direction) {
+        lightboxFrame.querySelectorAll('.lightbox-photo-exit').forEach((photo) => photo.remove());
+        const previousPhoto = lightboxFrame.querySelector('.lightbox-photo');
+        if (previousPhoto) {
+          clone.classList.add(direction > 0 ? 'lightbox-photo-enter-next' : 'lightbox-photo-enter-prev');
+          previousPhoto.classList.add('lightbox-photo-exit');
+          previousPhoto.addEventListener('animationend', () => previousPhoto.remove(), { once: true });
+        } else {
+          clone.classList.add('lightbox-photo-open');
+        }
+      } else {
+        lightboxFrame.innerHTML = '';
+        clone.classList.add('lightbox-photo-open');
+      }
       lightboxFrame.appendChild(clone);
     } else {
+      lightboxFrame.innerHTML = '';
       const placeholder = document.createElement('div');
       placeholder.className = 'lightbox-placeholder';
       placeholder.innerHTML = card.querySelector('.photo')?.innerHTML || '📷 Kenangan manis';
@@ -335,15 +396,19 @@
     }
 
     if (photoModalCounter) {
-      photoModalCounter.textContent = `${currentPhotoIndex + 1} / ${cards.length}`;
+      photoModalCounter.textContent = `${currentPhotoIndex + 1} dari ${cards.length}`;
     }
     photoModal.classList.add('show');
+    photoModal.setAttribute('aria-hidden', 'false');
+    if (!wasOpen) document.getElementById('closePhotoX')?.focus({ preventScroll: true });
   }
 
+  let lastMemoryTrigger = null;
   memoryGrid?.addEventListener('click', (e) => {
     const card = e.target.closest('.memory');
     if (!card) return;
     const idx = getMemoryCards().indexOf(card);
+    lastMemoryTrigger = card;
     renderLightboxAt(idx >= 0 ? idx : 0);
   });
 
@@ -352,26 +417,78 @@
     if (!card || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
     const idx = getMemoryCards().indexOf(card);
+    lastMemoryTrigger = card;
     renderLightboxAt(idx >= 0 ? idx : 0);
   });
 
   document.getElementById('photoPrevBtn')?.addEventListener('click', () => {
-    renderLightboxAt(currentPhotoIndex - 1);
+    renderLightboxAt(currentPhotoIndex - 1, -1);
   });
   document.getElementById('photoNextBtn')?.addEventListener('click', () => {
-    renderLightboxAt(currentPhotoIndex + 1);
+    renderLightboxAt(currentPhotoIndex + 1, 1);
   });
 
-  document.getElementById('closePhotoX')?.addEventListener('click', () => photoModal?.classList.remove('show'));
+  lightboxFrame?.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) {
+      swipeStart = null;
+      return;
+    }
+    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+
+  lightboxFrame?.addEventListener('touchend', (e) => {
+    if (!swipeStart || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - swipeStart.x;
+    const dy = e.changedTouches[0].clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const direction = dx < 0 ? 1 : -1;
+    renderLightboxAt(currentPhotoIndex + direction, direction);
+  }, { passive: true });
+
+  lightboxFrame?.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
+
+  const closePhotoModal = () => {
+    lightboxRenderVersion += 1;
+    photoModal?.classList.remove('show');
+    photoModal?.setAttribute('aria-hidden', 'true');
+    lastMemoryTrigger?.focus({ preventScroll: true });
+  };
+  document.getElementById('closePhotoX')?.addEventListener('click', closePhotoModal);
   photoModal?.addEventListener('click', (e) => {
-    if (e.target === photoModal) photoModal.classList.remove('show');
+    if (e.target === photoModal) closePhotoModal();
   });
 
   document.addEventListener('keydown', (e) => {
     if (!photoModal?.classList.contains('show')) return;
-    if (e.key === 'ArrowLeft') renderLightboxAt(currentPhotoIndex - 1);
-    if (e.key === 'ArrowRight') renderLightboxAt(currentPhotoIndex + 1);
+    if (e.key === 'Escape') {
+      closePhotoModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusable = [...photoModal.querySelectorAll('button:not([disabled])')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    if (e.key === 'ArrowLeft') renderLightboxAt(currentPhotoIndex - 1, -1);
+    if (e.key === 'ArrowRight') renderLightboxAt(currentPhotoIndex + 1, 1);
   });
+
+  let lightboxResizeFrame = 0;
+  window.addEventListener('resize', () => {
+    if (!photoModal?.classList.contains('show')) return;
+    cancelAnimationFrame(lightboxResizeFrame);
+    lightboxResizeFrame = requestAnimationFrame(() => renderLightboxAt(currentPhotoIndex));
+  }, { passive: true });
 
   // --- Interactive Birthday Cake ---
   const candles = [...document.querySelectorAll('.candle')];
@@ -553,13 +670,23 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      photoModal?.classList.remove('show');
-      themePopover?.classList.remove('open');
-      themeToggleBtn?.setAttribute('aria-expanded', 'false');
-      mobileNav?.classList.remove('open');
-      menuToggle?.setAttribute('aria-expanded', 'false');
-      menuToggle?.setAttribute('aria-label', 'Buka menu');
-      mobileNav?.setAttribute('aria-hidden', 'true');
+      if (photoModal?.classList.contains('show')) {
+        closePhotoModal();
+        return;
+      }
+      if (themePopover?.classList.contains('open')) {
+        themePopover.classList.remove('open');
+        themePopover.setAttribute('aria-hidden', 'true');
+        themeToggleBtn?.setAttribute('aria-expanded', 'false');
+        themeToggleBtn?.focus({ preventScroll: true });
+      }
+      if (mobileNav?.classList.contains('open')) {
+        mobileNav.classList.remove('open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+        menuToggle?.setAttribute('aria-label', 'Buka menu');
+        mobileNav.setAttribute('aria-hidden', 'true');
+        menuToggle?.focus({ preventScroll: true });
+      }
     }
   });
 
@@ -583,22 +710,26 @@
           .then(() => {
             isPlaying = true;
             musicToggle.classList.add('playing');
+            musicToggle.setAttribute('aria-label', 'Jeda musik ulang tahun');
             if (musicLabel) musicLabel.textContent = 'Music';
             showToast('Musik sedang diputar 🎵');
           })
           .catch(() => {
             isPlaying = false;
             musicToggle.classList.remove('playing');
+            musicToggle.setAttribute('aria-label', 'Putar musik ulang tahun');
             showToast('Musik tidak dapat diputar di browser ini.');
           });
       } else {
         isPlaying = true;
         musicToggle.classList.add('playing');
+        musicToggle.setAttribute('aria-label', 'Jeda musik ulang tahun');
       }
     } else {
       bgMusic.pause();
       isPlaying = false;
       musicToggle.classList.remove('playing');
+      musicToggle.setAttribute('aria-label', 'Putar musik ulang tahun');
       if (musicLabel) musicLabel.textContent = 'Music';
       showToast('Musik dijeda 🔇');
     }
