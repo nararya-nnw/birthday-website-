@@ -47,6 +47,177 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
 
+  // --- Lightweight Synthesized SFX (Web Audio API, always active) ---
+  let audioCtx = null;
+
+  function getAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playSfx(type) {
+    const ac = getAudioContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    if (type === 'blow') {
+      const bufferSize = Math.floor(ac.sampleRate * 0.14);
+      const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+      const noise = ac.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ac.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, now);
+      filter.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      noise.connect(filter).connect(gain).connect(ac.destination);
+      noise.start(now);
+      noise.stop(now + 0.15);
+    } else if (type === 'chime') {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+        gain.gain.linearRampToValueAtTime(0.09, now + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.55);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.6);
+      });
+    } else if (type === 'envelope') {
+      const bufferSize = Math.floor(ac.sampleRate * 0.12);
+      const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      }
+      const noise = ac.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ac.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600, now);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      noise.connect(filter).connect(gain).connect(ac.destination);
+      noise.start(now);
+      noise.stop(now + 0.13);
+
+      const osc = ac.createOscillator();
+      const oscGain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(660, now + 0.06);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+      oscGain.gain.setValueAtTime(0.001, now + 0.06);
+      oscGain.gain.linearRampToValueAtTime(0.06, now + 0.09);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc.connect(oscGain).connect(ac.destination);
+      osc.start(now + 0.06);
+      osc.stop(now + 0.34);
+    }
+  }
+
+  // --- Live Baby Countdown (HPL: 11 Februari 2027) ---
+  const BABY_DUE_DATE = new Date('2027-02-11T00:00:00+07:00');
+  const countdownTitle = document.getElementById('countdownTitle');
+  const countdownSubtitle = document.getElementById('countdownSubtitle');
+  const countdownUnits = document.getElementById('countdownUnits');
+  const cdDays = document.getElementById('cdDays');
+  const cdHours = document.getElementById('cdHours');
+  const cdMinutes = document.getElementById('cdMinutes');
+  const cdSeconds = document.getElementById('cdSeconds');
+  let countdownTimer = null;
+
+  const countdownPrev = new WeakMap();
+
+  function setCountdownUnit(el, value) {
+    const formatted = String(value).padStart(2, '0');
+    const prev = countdownPrev.get(el);
+    if (prev === formatted) return;
+
+    const chars = [...formatted];
+    const existingSlots = [...el.querySelectorAll('.cd-digit')];
+
+    if (!prev || existingSlots.length !== chars.length) {
+      el.innerHTML = '';
+      chars.forEach((ch) => {
+        const slot = document.createElement('span');
+        slot.className = 'cd-digit';
+        const inner = document.createElement('span');
+        inner.textContent = ch;
+        slot.appendChild(inner);
+        el.appendChild(slot);
+      });
+      countdownPrev.set(el, formatted);
+      return;
+    }
+
+    chars.forEach((ch, idx) => {
+      if (prev[idx] === ch) return;
+      const slot = existingSlots[idx];
+      slot.querySelectorAll('.digit-exit').forEach((old) => old.remove());
+      const current = slot.querySelector('span:not(.digit-exit)');
+      if (current) {
+        current.classList.remove('digit-enter');
+        current.classList.add('digit-exit');
+        current.addEventListener('animationend', () => oldSafeRemove(current), { once: true });
+      }
+      const next = document.createElement('span');
+      next.className = 'digit-enter';
+      next.textContent = ch;
+      slot.appendChild(next);
+    });
+    countdownPrev.set(el, formatted);
+  }
+
+  function oldSafeRemove(node) {
+    if (node && node.parentNode) node.remove();
+  }
+
+  function updateBabyCountdown() {
+    if (!countdownUnits || !cdDays || !cdHours || !cdMinutes || !cdSeconds) return;
+    const now = Date.now();
+    const diff = BABY_DUE_DATE.getTime() - now;
+    if (diff <= 0) {
+      if (countdownTitle) countdownTitle.textContent = 'Hari Bahagia Telah Tiba! 🎉👶';
+      if (countdownSubtitle) {
+        countdownSubtitle.textContent = 'Semoga persalinan Mbak Sisi lancar, sehat ibu dan si kecil, serta penuh berkah! Aamiin 🤍';
+      }
+      countdownUnits.classList.add('hidden');
+      if (countdownTimer) {
+        clearTimeout(countdownTimer);
+        countdownTimer = null;
+      }
+      return;
+    }
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / (60 * 60 * 24));
+    const hours = Math.floor((totalSeconds % (60 * 60 * 24)) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    setCountdownUnit(cdDays, days);
+    setCountdownUnit(cdHours, hours);
+    setCountdownUnit(cdMinutes, minutes);
+    setCountdownUnit(cdSeconds, seconds);
+
+    const nextTickDelay = 1000 - (now % 1000) + 15;
+    countdownTimer = setTimeout(updateBabyCountdown, nextTickDelay);
+  }
+  updateBabyCountdown();
+
   // --- Confetti Engine ---
   const canvas = document.getElementById('confetti');
   const ctx = canvas.getContext('2d');
@@ -239,6 +410,15 @@
     rosegold: 'Rose Gold ✨',
     midnight: 'Midnight Glow 🌙'
   };
+  const themeMetaColors = {
+    berry: '#ff6b8b',
+    sunset: '#ff7b54',
+    mint: '#10b981',
+    candy: '#f472b6',
+    rosegold: '#c96f98',
+    midnight: '#161026'
+  };
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
   function applyTheme(themeKey, notify = false) {
     if (!themeNames[themeKey]) themeKey = 'berry';
@@ -246,6 +426,9 @@
       document.body.removeAttribute('data-theme');
     } else {
       document.body.setAttribute('data-theme', themeKey);
+    }
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', themeMetaColors[themeKey] || themeMetaColors.berry);
     }
     themeOptions.forEach((opt) => {
       opt.classList.toggle('active', opt.dataset.theme === themeKey);
@@ -336,6 +519,18 @@
     return [...(memoryGrid?.querySelectorAll('.memory') || [])];
   }
 
+  function preloadLightboxNeighbors(index, cards) {
+    if (cards.length < 2) return;
+    [-1, 1].forEach((offset) => {
+      const neighbor = cards[(index + offset + cards.length) % cards.length];
+      const neighborImg = neighbor?.querySelector('.photo img');
+      if (!neighborImg) return;
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = neighborImg.currentSrc || neighborImg.src;
+    });
+  }
+
   function renderLightboxAt(index, direction = 0) {
     const cards = getMemoryCards();
     if (!cards.length || !photoModal || !lightboxFrame) return;
@@ -401,6 +596,7 @@
     photoModal.classList.add('show');
     photoModal.setAttribute('aria-hidden', 'false');
     if (!wasOpen) document.getElementById('closePhotoX')?.focus({ preventScroll: true });
+    preloadLightboxNeighbors(currentPhotoIndex, cards);
   }
 
   let lastMemoryTrigger = null;
@@ -494,7 +690,29 @@
   const candles = [...document.querySelectorAll('.candle')];
   const blowAllBtn = document.getElementById('blowAllBtn');
   const relightBtn = document.getElementById('relightBtn');
+  const micBlowBtn = document.getElementById('micBlowBtn');
   const cakeMessage = document.getElementById('cakeMessage');
+
+  let micStream = null;
+  let micRaf = null;
+  let micCooldown = 0;
+
+  function stopMicBlow(notify = false) {
+    if (micRaf) {
+      cancelAnimationFrame(micRaf);
+      micRaf = null;
+    }
+    if (micStream) {
+      micStream.getTracks().forEach((track) => track.stop());
+      micStream = null;
+    }
+    if (micBlowBtn) {
+      micBlowBtn.classList.remove('listening');
+      micBlowBtn.setAttribute('aria-pressed', 'false');
+      micBlowBtn.textContent = 'Tiup dengan Mic 🎤';
+    }
+    if (notify) showToast('Mikrofon dimatikan 🎤');
+  }
 
   function updateCakeState() {
     const remaining = candles.filter((c) => !c.classList.contains('out')).length;
@@ -504,6 +722,8 @@
       }
       blowAllBtn?.classList.add('hidden');
       relightBtn?.classList.remove('hidden');
+      stopMicBlow(false);
+      playSfx('chime');
       fireworks(5);
     } else {
       if (cakeMessage) {
@@ -518,6 +738,7 @@
     candle.addEventListener('click', () => {
       if (!candle.classList.contains('out')) {
         candle.classList.add('out');
+        playSfx('blow');
         updateCakeState();
       }
     });
@@ -526,7 +747,10 @@
   blowAllBtn?.addEventListener('click', () => {
     candles.forEach((c, idx) => {
       setTimeout(() => {
-        c.classList.add('out');
+        if (!c.classList.contains('out')) {
+          c.classList.add('out');
+          playSfx('blow');
+        }
         if (idx === candles.length - 1) updateCakeState();
       }, idx * 90);
     });
@@ -539,6 +763,66 @@
     }
     blowAllBtn?.classList.remove('hidden');
     relightBtn?.classList.add('hidden');
+  });
+
+  micBlowBtn?.addEventListener('click', async () => {
+    if (micStream) {
+      stopMicBlow(true);
+      return;
+    }
+    if (!candles.some((c) => !c.classList.contains('out'))) {
+      showToast('Nyalakan lilin dulu sebelum meniup ya ✨');
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast('Browser ini belum mendukung mikrofon. Klik lilinnya langsung ya! 🕯️');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ac = getAudioContext();
+      if (!ac) {
+        stream.getTracks().forEach((t) => t.stop());
+        showToast('Audio API tidak tersedia. Klik lilinnya langsung ya! 🕯️');
+        return;
+      }
+      micStream = stream;
+      const source = ac.createMediaStreamSource(stream);
+      const analyser = ac.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      micBlowBtn.classList.add('listening');
+      micBlowBtn.setAttribute('aria-pressed', 'true');
+      micBlowBtn.textContent = 'Hembuskan ke Mic... 🌬️';
+      showToast('Silakan tiup ke arah mikrofon! 🌬️');
+
+      const detectBlow = () => {
+        if (!micStream) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        const bins = Math.min(28, data.length);
+        for (let i = 0; i < bins; i++) sum += data[i];
+        const avg = sum / bins;
+        const now = performance.now();
+
+        if (avg > 88 && now > micCooldown) {
+          const lit = candles.filter((c) => !c.classList.contains('out'));
+          if (lit.length) {
+            lit[0].classList.add('out');
+            playSfx('blow');
+            updateCakeState();
+            micCooldown = now + 260;
+          }
+        }
+        micRaf = requestAnimationFrame(detectBlow);
+      };
+      detectBlow();
+    } catch (_) {
+      stopMicBlow(false);
+      showToast('Izin mikrofon ditolak. Kamu tetap bisa klik lilin langsung! 🕯️');
+    }
   });
 
   // --- Candlelight Mode ---
@@ -559,6 +843,7 @@
     letterContent?.classList.remove('hidden', 'is-open');
     void letterContent?.offsetWidth;
     letterContent?.classList.add('is-open');
+    playSfx('envelope');
     burst(window.innerWidth / 2, window.innerHeight * 0.5, 65);
   });
 
@@ -649,7 +934,6 @@
   const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
   if (!prefersReducedMotion && !isCoarsePointer) {
     const sparkleChars = ['✦', '✧', '♡', '✿', '⋆'];
-    const sparkleColors = ['#ff6b8b', '#ffb703', '#1fb8a6', '#8b5cf6', '#ff8e6e'];
     let lastSparkleTime = 0;
 
     document.addEventListener('mousemove', (e) => {
@@ -657,12 +941,13 @@
       if (now - lastSparkleTime < 55) return;
       lastSparkleTime = now;
 
+      const palette = getThemeColors();
       const sp = document.createElement('span');
       sp.className = 'cursor-sparkle';
       sp.textContent = sparkleChars[Math.floor(Math.random() * sparkleChars.length)];
       sp.style.left = `${e.clientX}px`;
       sp.style.top = `${e.clientY}px`;
-      sp.style.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+      sp.style.color = palette[Math.floor(Math.random() * palette.length)];
       document.body.appendChild(sp);
       setTimeout(() => sp.remove(), 750);
     }, { passive: true });

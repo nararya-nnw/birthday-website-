@@ -7,7 +7,8 @@ Website statis untuk ulang tahun Jessica Nanda Syafitri. Tidak memerlukan server
 - `index.html` — konten dan struktur halaman.
 - `style.css` — tampilan, tema, responsivitas, dan animasi.
 - `script.js` — interaksi galeri, kue, amplop, navigasi, tema, konfeti, dan musik.
-- `assets/images/memories/` — 14 foto kenangan yang tampil di galeri.
+- `assets/images/memories/` — 14 foto kenangan format WebP yang tampil di galeri (file JPEG asli disimpan sebagai cadangan).
+- `assets/images/og-cover.jpg` — gambar cover Open Graph (`1200×630`) untuk preview saat tautan dibagikan.
 - `assets/music/lagu.mp3` — musik latar yang diputar melalui tombol musik.
 
 ## Menjalankan untuk uji coba

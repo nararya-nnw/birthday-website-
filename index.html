@@ -3,16 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Halaman ulang tahun spesial penuh warna untuk Jessica Nanda Syafitri (Mbak Sisi) yang ke-26.">
   <meta name="theme-color" content="#ff6b8b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dear Jessica ♡ · Happy 26th Birthday!">
   <meta property="og:description" content="Halaman ulang tahun spesial penuh warna untuk Jessica Nanda Syafitri (Mbak Sisi) yang ke-26.">
+  <meta property="og:image" content="assets/images/og-cover.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dear Jessica ♡ · Happy 26th Birthday, Mbak Sisi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dear Jessica ♡ · Happy 26th Birthday!">
+  <meta name="twitter:description" content="Halaman ulang tahun spesial penuh warna untuk Jessica Nanda Syafitri (Mbak Sisi) yang ke-26.">
+  <meta name="twitter:image" content="assets/images/og-cover.jpg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff6b8b'/%3E%3Cstop offset='100%25' stop-color='%23ffb703'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
   <title>Dear Jessica ♡ · 26th Birthday</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=intro-text-only-2">
+  <link rel="stylesheet" href="style.css?v=features-6">
 </head>
 <body>
   <!-- Intro Curtain (Grand Entrance) -->
@@ -195,7 +205,7 @@
         </div>
 
         <div class="hero-cta">
-          <button class="primary btn-glow" type="button" onclick="document.querySelector('#hello').scrollIntoView({behavior:'smooth'})">
+          <button class="primary" type="button" onclick="document.querySelector('#hello').scrollIntoView({behavior:'smooth'})">
             Open your little surprise ↓
           </button>
         </div>
@@ -251,11 +261,20 @@
         </div>
       </div>
 
-      <div class="baby-banner reveal">
+      <div class="baby-banner reveal" id="babyBanner">
         <span class="baby-icon" aria-hidden="true">👶</span>
         <div class="baby-text">
-          <strong>Counting Down to February ✨</strong>
-          <span>Menanti kehadiran si kecil · Sehat-sehat terus ya, Mbak &amp; dedek bayi! 🤍</span>
+          <strong id="countdownTitle">Counting Down to February 11 ✨</strong>
+          <span id="countdownSubtitle">Menanti kehadiran si kecil · Sehat-sehat terus ya, Mbak &amp; dedek bayi! 🤍</span>
+          <div class="countdown-units" id="countdownUnits" aria-live="polite">
+            <div class="cd-box"><b id="cdDays">--</b><small>Hari</small></div>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-box"><b id="cdHours">--</b><small>Jam</small></div>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-box"><b id="cdMinutes">--</b><small>Menit</small></div>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-box"><b id="cdSeconds">--</b><small>Detik</small></div>
+          </div>
         </div>
       </div>
     </section>
@@ -333,6 +352,7 @@
         <div class="cake-controls">
           <button class="primary" id="blowAllBtn" type="button">Tiup Semua Lilin 🌬️🕯️</button>
           <button class="secondary-pill hidden" id="relightBtn" type="button">Nyalakan Lagi ✨</button>
+          <button class="secondary-pill mic-blow-btn" id="micBlowBtn" type="button" aria-pressed="false">Tiup dengan Mic 🎤</button>
           <button class="secondary-pill candlelight-btn" id="candlelightBtn" type="button" aria-pressed="false">Redupkan Lampu 🌙</button>
         </div>
         <div class="cake-message" id="cakeMessage" aria-live="polite">
@@ -354,59 +374,59 @@
       <div class="memory-grid reveal" id="memoryGrid">
         <div class="memory" style="--tilt:-2.5deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 1">
           <div class="washi-tape tape-pink" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-01-ulang-tahun.jpeg" alt="Pesta ulang tahun masa kecil" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-01-ulang-tahun.webp" alt="Pesta ulang tahun masa kecil" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:2deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 2">
           <div class="washi-tape tape-amber" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-02-wahana.jpeg" alt="Bermain bersama di wahana" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-02-wahana.webp" alt="Bermain bersama di wahana" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:-1.5deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 3">
           <div class="washi-tape tape-teal" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-03-potret-kakak-adik.jpeg" alt="Potret kakak dan adik saat kecil" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-03-potret-kakak-adik.webp" alt="Potret kakak dan adik saat kecil" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:1.8deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 4">
           <div class="washi-tape tape-pink" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-04-bersama-adik.jpeg" alt="Kenangan bersama adik" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-04-bersama-adik.webp" alt="Kenangan bersama adik" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:-2deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 5">
           <div class="washi-tape tape-amber" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-05-lebaran-keluarga.jpeg" alt="Momen Lebaran bersama keluarga" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-05-lebaran-keluarga.webp" alt="Momen Lebaran bersama keluarga" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:2.3deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 6">
           <div class="washi-tape tape-teal" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-06-ulang-tahun-bersama.jpeg" alt="Ulang tahun bersama saudara" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-06-ulang-tahun-bersama.webp" alt="Ulang tahun bersama saudara" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:-1.8deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 7">
           <div class="washi-tape tape-pink" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-07-kakak-adik.jpeg" alt="Potret kakak dan adik tersenyum" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-07-kakak-adik.webp" alt="Potret kakak dan adik tersenyum" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:1.5deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 8">
           <div class="washi-tape tape-amber" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-08-bersama-ibu.jpeg" alt="Kenangan bersama ibu" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-08-bersama-ibu.webp" alt="Kenangan bersama ibu" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:-2.2deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 9">
           <div class="washi-tape tape-teal" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-09-pesta-ulang-tahun.jpeg" alt="Pesta ulang tahun masa kecil dengan hiasan" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-09-pesta-ulang-tahun.webp" alt="Pesta ulang tahun masa kecil dengan hiasan" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:1.7deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 10">
           <div class="washi-tape tape-pink" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-10-bercanda-bersama.jpeg" alt="Momen bercanda bersama" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-10-bercanda-bersama.webp" alt="Momen bercanda bersama" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:-1.6deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 11">
           <div class="washi-tape tape-amber" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-11-ulang-tahun-ayah.jpeg" alt="Momen ulang tahun bersama ayah" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-11-ulang-tahun-ayah.webp" alt="Momen ulang tahun bersama ayah" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:2deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 12">
           <div class="washi-tape tape-teal" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-12-bersantai.jpeg" alt="Bersantai bersama di rumah" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-12-bersantai.webp" alt="Bersantai bersama di rumah" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:-2deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 13">
           <div class="washi-tape tape-pink" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-13-potret-keluarga.jpeg" alt="Potret keluarga di luar rumah" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-13-potret-keluarga.webp" alt="Potret keluarga di luar rumah" loading="lazy" decoding="async"></div>
         </div>
         <div class="memory" style="--tilt:1.6deg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Buka foto kenangan 14">
           <div class="washi-tape tape-amber" aria-hidden="true"></div>
-          <div class="photo"><img src="assets/images/memories/kenangan-14-hari-raya.jpeg" alt="Potret keluarga saat hari raya" loading="lazy" decoding="async"></div>
+          <div class="photo"><img src="assets/images/memories/kenangan-14-hari-raya.webp" alt="Potret keluarga saat hari raya" loading="lazy" decoding="async"></div>
         </div>
       </div>
     </section>
@@ -500,6 +520,6 @@
   <!-- Background Music -->
   <audio id="bgMusic" src="assets/music/lagu.mp3" loop preload="none"></audio>
 
-  <script src="script.js" defer></script>
+  <script src="script.js?v=features-6" defer></script>
 </body>
 </html>
