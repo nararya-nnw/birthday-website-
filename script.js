@@ -697,6 +697,12 @@
   let micRaf = null;
   let micCooldown = 0;
 
+  function ensureBgMusicPlaying() {
+    if (isPlaying && bgMusic && bgMusic.paused) {
+      bgMusic.play().catch(() => {});
+    }
+  }
+
   function stopMicBlow(notify = false) {
     if (micRaf) {
       cancelAnimationFrame(micRaf);
@@ -711,6 +717,8 @@
       micBlowBtn.setAttribute('aria-pressed', 'false');
       micBlowBtn.textContent = 'Tiup dengan Mic 🎤';
     }
+    ensureBgMusicPlaying();
+    setTimeout(ensureBgMusicPlaying, 120);
     if (notify) showToast('Mikrofon dimatikan 🎤');
   }
 
@@ -724,6 +732,8 @@
       relightBtn?.classList.remove('hidden');
       stopMicBlow(false);
       playSfx('chime');
+      ensureBgMusicPlaying();
+      setTimeout(ensureBgMusicPlaying, 200);
       fireworks(5);
     } else {
       if (cakeMessage) {
