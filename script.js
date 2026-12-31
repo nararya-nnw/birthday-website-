@@ -50,7 +50,10 @@
   // --- Lightweight Synthesized SFX (Web Audio API, always active) ---
   let audioCtx = null;
 
-  function getAudioContext() {
+  function getAudioContext(preserveSession = false) {
+    if (!preserveSession && !micStream && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      try { navigator.audioSession.type = 'playback'; } catch (_) { /* ignore */ }
+    }
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
     if (!audioCtx) audioCtx = new AudioContextClass();
@@ -698,12 +701,13 @@
   let micCooldown = 0;
 
   function ensureBgMusicPlaying() {
-    if (isPlaying && bgMusic && bgMusic.paused) {
+    if (isPlaying && !userPausedMusic && bgMusic && bgMusic.paused && !bgMusic.ended) {
       bgMusic.play().catch(() => {});
     }
   }
 
   function stopMicBlow(notify = false) {
+    const hadMic = Boolean(micStream || micRaf);
     if (micRaf) {
       cancelAnimationFrame(micRaf);
       micRaf = null;
@@ -717,9 +721,15 @@
       micBlowBtn.setAttribute('aria-pressed', 'false');
       micBlowBtn.textContent = 'Tiup dengan Mic 🎤';
     }
-    ensureBgMusicPlaying();
-    setTimeout(ensureBgMusicPlaying, 120);
-    if (notify) showToast('Mikrofon dimatikan 🎤');
+    if (hadMic) {
+      if (navigator.audioSession) {
+        try { navigator.audioSession.type = 'playback'; } catch (_) { /* ignore */ }
+      }
+      ensureBgMusicPlaying();
+      setTimeout(ensureBgMusicPlaying, 180);
+      setTimeout(ensureBgMusicPlaying, 500);
+      if (notify) showToast('Mikrofon dimatikan 🎤');
+    }
   }
 
   function updateCakeState() {
@@ -789,14 +799,25 @@
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const ac = getAudioContext();
+      if (navigator.audioSession) {
+        try { navigator.audioSession.type = 'play-and-record'; } catch (_) { /* ignore */ }
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+      const ac = getAudioContext(true);
       if (!ac) {
         stream.getTracks().forEach((t) => t.stop());
         showToast('Audio API tidak tersedia. Klik lilinnya langsung ya! 🕯️');
         return;
       }
       micStream = stream;
+      ensureBgMusicPlaying();
+      setTimeout(ensureBgMusicPlaying, 150);
       const source = ac.createMediaStreamSource(stream);
       const analyser = ac.createAnalyser();
       analyser.fftSize = 256;
@@ -990,6 +1011,14 @@
   const musicLabel = document.getElementById('musicLabel');
   const bgMusic = document.getElementById('bgMusic');
   let isPlaying = false;
+  let userPausedMusic = true;
+
+  bgMusic?.addEventListener('pause', () => {
+    if (isPlaying && !userPausedMusic && !bgMusic.ended) {
+      setTimeout(ensureBgMusicPlaying, 60);
+      setTimeout(ensureBgMusicPlaying, 280);
+    }
+  });
 
   musicToggle?.addEventListener('click', () => {
     if (!bgMusic) {
@@ -998,6 +1027,7 @@
     }
 
     if (!isPlaying) {
+      userPausedMusic = false;
       bgMusic.volume = 0.6;
       const playPromise = bgMusic.play();
       if (playPromise && typeof playPromise.then === 'function') {
@@ -1011,6 +1041,7 @@
           })
           .catch(() => {
             isPlaying = false;
+            userPausedMusic = true;
             musicToggle.classList.remove('playing');
             musicToggle.setAttribute('aria-label', 'Putar musik ulang tahun');
             showToast('Musik tidak dapat diputar di browser ini.');
@@ -1021,6 +1052,7 @@
         musicToggle.setAttribute('aria-label', 'Jeda musik ulang tahun');
       }
     } else {
+      userPausedMusic = true;
       bgMusic.pause();
       isPlaying = false;
       musicToggle.classList.remove('playing');
