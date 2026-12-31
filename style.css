@@ -370,7 +370,7 @@ button {
   max-width: 500px;
   width: 100%;
   background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(10px);
   border: 2px solid rgba(255, 107, 139, 0.25);
   border-radius: 32px;
   padding: clamp(32px, 6vw, 52px) 28px;
@@ -428,6 +428,86 @@ button {
   margin-top: 14px;
   font-size: 12px;
   color: var(--muted);
+}
+
+/* Opening card and its contents enter in a short, readable sequence. */
+.curtain-card {
+  animation: introCardEnter .72s cubic-bezier(.2,.75,.25,1) both;
+}
+
+.curtain-badge,
+.curtain-card p,
+.curtain-hint {
+  opacity: 0;
+  animation: introFadeUp .55s ease both;
+}
+.curtain-badge { animation-delay: .18s; }
+.curtain-card p { animation-delay: .62s; }
+.curtain-hint { animation-delay: .98s; }
+
+.curtain-card h2 > span:first-child {
+  display: inline-block;
+  opacity: 0;
+  animation: introFadeUp .58s ease .34s both;
+}
+
+.curtain-card h2 em {
+  background: none;
+}
+.curtain-card h2 em span {
+  display: inline-block;
+  color: transparent;
+  background: var(--grad-main);
+  -webkit-background-clip: text;
+  background-clip: text;
+  opacity: 0;
+  animation: introLetterEnter .34s cubic-bezier(.2,.75,.25,1) both;
+}
+.curtain-card h2 em span:nth-child(1) { animation-delay: .45s; }
+.curtain-card h2 em span:nth-child(2) { animation-delay: .525s; }
+.curtain-card h2 em span:nth-child(3) { animation-delay: .6s; }
+.curtain-card h2 em span:nth-child(4) { animation-delay: .675s; }
+.curtain-card h2 em span:nth-child(5) { animation-delay: .75s; }
+.curtain-card h2 em span:nth-child(6) { animation-delay: .825s; }
+.curtain-card h2 em span:nth-child(7) { animation-delay: .9s; }
+.curtain-card h2 em span:nth-child(8) { animation-delay: .975s; }
+
+.curtain-button-wrap {
+  display: inline-block;
+  opacity: 0;
+  animation: introFadeUp .55s cubic-bezier(.2,.75,.25,1) .78s both;
+}
+.curtain-button-pulse {
+  display: inline-block;
+  animation: introButtonBreathe 2.4s cubic-bezier(.2,.75,.25,1) 1.45s 2;
+}
+
+@keyframes introCardEnter {
+  from { opacity: 0; transform: translateY(18px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes introFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes introButtonBreathe {
+  50% { transform: scale(1.035); }
+}
+@keyframes introLetterEnter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain-badge,
+  .curtain-card h2 > span:first-child,
+  .curtain-card h2 em span,
+  .curtain-card p,
+  .curtain-button-wrap,
+  .curtain-button-pulse,
+  .curtain-hint {
+    animation-delay: 0s !important;
+  }
 }
 
 /* Falling petals across the full page */
