@@ -50,8 +50,8 @@
   // --- Lightweight Synthesized SFX (Web Audio API, always active) ---
   let audioCtx = null;
 
-  function getAudioContext(preserveSession = false) {
-    if (!preserveSession && !micStream && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+  function getAudioContext() {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
       try { navigator.audioSession.type = 'playback'; } catch (_) { /* ignore */ }
     }
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -693,42 +693,11 @@
   const candles = [...document.querySelectorAll('.candle')];
   const blowAllBtn = document.getElementById('blowAllBtn');
   const relightBtn = document.getElementById('relightBtn');
-  const micBlowBtn = document.getElementById('micBlowBtn');
   const cakeMessage = document.getElementById('cakeMessage');
-
-  let micStream = null;
-  let micRaf = null;
-  let micCooldown = 0;
 
   function ensureBgMusicPlaying() {
     if (isPlaying && !userPausedMusic && bgMusic && bgMusic.paused && !bgMusic.ended) {
       bgMusic.play().catch(() => {});
-    }
-  }
-
-  function stopMicBlow(notify = false) {
-    const hadMic = Boolean(micStream || micRaf);
-    if (micRaf) {
-      cancelAnimationFrame(micRaf);
-      micRaf = null;
-    }
-    if (micStream) {
-      micStream.getTracks().forEach((track) => track.stop());
-      micStream = null;
-    }
-    if (micBlowBtn) {
-      micBlowBtn.classList.remove('listening');
-      micBlowBtn.setAttribute('aria-pressed', 'false');
-      micBlowBtn.textContent = 'Tiup dengan Mic 🎤';
-    }
-    if (hadMic) {
-      if (navigator.audioSession) {
-        try { navigator.audioSession.type = 'playback'; } catch (_) { /* ignore */ }
-      }
-      ensureBgMusicPlaying();
-      setTimeout(ensureBgMusicPlaying, 180);
-      setTimeout(ensureBgMusicPlaying, 500);
-      if (notify) showToast('Mikrofon dimatikan 🎤');
     }
   }
 
@@ -740,7 +709,6 @@
       }
       blowAllBtn?.classList.add('hidden');
       relightBtn?.classList.remove('hidden');
-      stopMicBlow(false);
       playSfx('chime');
       ensureBgMusicPlaying();
       setTimeout(ensureBgMusicPlaying, 200);
@@ -783,105 +751,6 @@
     }
     blowAllBtn?.classList.remove('hidden');
     relightBtn?.classList.add('hidden');
-  });
-
-  micBlowBtn?.addEventListener('click', async () => {
-    if (micStream) {
-      stopMicBlow(true);
-      return;
-    }
-    if (!candles.some((c) => !c.classList.contains('out'))) {
-      showToast('Nyalakan lilin dulu sebelum meniup ya ✨');
-      return;
-    }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('Browser ini belum mendukung mikrofon. Klik lilinnya langsung ya! 🕯️');
-      return;
-    }
-    try {
-      if (navigator.audioSession) {
-        try { navigator.audioSession.type = 'play-and-record'; } catch (_) { /* ignore */ }
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: false,
-          autoGainControl: false
-        }
-      });
-      const ac = getAudioContext(true);
-      if (!ac) {
-        stream.getTracks().forEach((t) => t.stop());
-        showToast('Audio API tidak tersedia. Klik lilinnya langsung ya! 🕯️');
-        return;
-      }
-      micStream = stream;
-      ensureBgMusicPlaying();
-      setTimeout(ensureBgMusicPlaying, 150);
-      const source = ac.createMediaStreamSource(stream);
-      const analyser = ac.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.65;
-      source.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-
-      const startedAt = performance.now();
-      const CALIBRATION_MS = 900;
-      let baselineAvg = 60;
-      let blowFrames = 0;
-      let totalLow = 0;
-      let samples = 0;
-
-      micBlowBtn.classList.add('listening');
-      micBlowBtn.setAttribute('aria-pressed', 'true');
-      micBlowBtn.textContent = 'Tiup Sekarang... 🌬️';
-      showToast('Mic aktif, tiup lilinnya ya! 🌬️');
-
-      const detectBlow = () => {
-        if (!micStream) return;
-        analyser.getByteFrequencyData(data);
-        // Focused low-frequency wind/rumble band (typical of breath hitting a mic capsule)
-        let lowSum = 0;
-        const lowStart = 1;
-        const lowEnd = Math.min(10, data.length);
-        for (let i = lowStart; i < lowEnd; i++) lowSum += data[i];
-        const lowAvg = lowSum / (lowEnd - lowStart);
-
-        const now = performance.now();
-        if (now - startedAt < CALIBRATION_MS) {
-          totalLow += lowAvg;
-          samples += 1;
-          baselineAvg = Math.max(60, totalLow / samples);
-          micRaf = requestAnimationFrame(detectBlow);
-          return;
-        }
-
-        // Slowly adapt baseline upward/downward when NOT blowing so music spikes won't self-trigger
-        const isStrongSpike = lowAvg > Math.max(180, baselineAvg + 55);
-        if (isStrongSpike) {
-          blowFrames += 1;
-        } else {
-          blowFrames = Math.max(0, blowFrames - 1);
-          baselineAvg = baselineAvg * 0.96 + lowAvg * 0.04;
-        }
-
-        if (blowFrames >= 10 && now > micCooldown) {
-          const lit = candles.filter((c) => !c.classList.contains('out'));
-          if (lit.length) {
-            lit[0].classList.add('out');
-            playSfx('blow');
-            updateCakeState();
-            blowFrames = 0;
-            micCooldown = now + 450;
-          }
-        }
-        micRaf = requestAnimationFrame(detectBlow);
-      };
-      detectBlow();
-    } catch (_) {
-      stopMicBlow(false);
-      showToast('Izin mikrofon ditolak. Kamu tetap bisa klik lilin langsung! 🕯️');
-    }
   });
 
   // --- Candlelight Mode ---

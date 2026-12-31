@@ -2415,18 +2415,6 @@ body[data-theme="midnight"] .cd-box:nth-of-type(2) { border-color: rgba(255, 209
 body[data-theme="midnight"] .cd-box:nth-of-type(3) { border-color: rgba(45, 212, 191, 0.45); }
 body[data-theme="midnight"] .cd-box:nth-of-type(4) { border-color: rgba(167, 139, 250, 0.45); }
 
-.mic-blow-btn.listening {
-  background: var(--grad-main);
-  color: var(--button-ink);
-  border-color: transparent;
-  animation: micPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes micPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 139, 0.45); }
-  50% { box-shadow: 0 0 0 10px rgba(255, 107, 139, 0); }
-}
-
 @media (max-width: 520px) {
   .baby-banner {
     flex-direction: column;
