@@ -804,7 +804,7 @@
       }
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: false,
+          echoCancellation: true,
           noiseSuppression: false,
           autoGainControl: false
         }
@@ -821,8 +821,16 @@
       const source = ac.createMediaStreamSource(stream);
       const analyser = ac.createAnalyser();
       analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.65;
       source.connect(analyser);
       const data = new Uint8Array(analyser.frequencyBinCount);
+
+      const startedAt = performance.now();
+      const CALIBRATION_MS = 500;
+      let baselineSum = 0;
+      let baselineSamples = 0;
+      let baselineAvg = 55;
+      let blowFrames = 0;
 
       micBlowBtn.classList.add('listening');
       micBlowBtn.setAttribute('aria-pressed', 'true');
@@ -833,18 +841,35 @@
         if (!micStream) return;
         analyser.getByteFrequencyData(data);
         let sum = 0;
-        const bins = Math.min(28, data.length);
-        for (let i = 0; i < bins; i++) sum += data[i];
-        const avg = sum / bins;
+        const startBin = 2;
+        const endBin = Math.min(34, data.length);
+        for (let i = startBin; i < endBin; i++) sum += data[i];
+        const avg = sum / (endBin - startBin);
         const now = performance.now();
 
-        if (avg > 88 && now > micCooldown) {
+        if (now - startedAt < CALIBRATION_MS) {
+          baselineSum += avg;
+          baselineSamples += 1;
+          baselineAvg = baselineSum / baselineSamples;
+          micRaf = requestAnimationFrame(detectBlow);
+          return;
+        }
+
+        const threshold = Math.max(115, baselineAvg + 48);
+        if (avg > threshold) {
+          blowFrames += 1;
+        } else {
+          blowFrames = Math.max(0, blowFrames - 1);
+        }
+
+        if (blowFrames >= 5 && now > micCooldown) {
           const lit = candles.filter((c) => !c.classList.contains('out'));
           if (lit.length) {
             lit[0].classList.add('out');
             playSfx('blow');
             updateCakeState();
-            micCooldown = now + 260;
+            blowFrames = 0;
+            micCooldown = now + 380;
           }
         }
         micRaf = requestAnimationFrame(detectBlow);
