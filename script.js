@@ -826,50 +826,53 @@
       const data = new Uint8Array(analyser.frequencyBinCount);
 
       const startedAt = performance.now();
-      const CALIBRATION_MS = 500;
-      let baselineSum = 0;
-      let baselineSamples = 0;
-      let baselineAvg = 55;
+      const CALIBRATION_MS = 900;
+      let baselineAvg = 60;
       let blowFrames = 0;
+      let totalLow = 0;
+      let samples = 0;
 
       micBlowBtn.classList.add('listening');
       micBlowBtn.setAttribute('aria-pressed', 'true');
-      micBlowBtn.textContent = 'Hembuskan ke Mic... 🌬️';
-      showToast('Silakan tiup ke arah mikrofon! 🌬️');
+      micBlowBtn.textContent = 'Tiup Sekarang... 🌬️';
+      showToast('Mic aktif, tiup lilinnya ya! 🌬️');
 
       const detectBlow = () => {
         if (!micStream) return;
         analyser.getByteFrequencyData(data);
-        let sum = 0;
-        const startBin = 2;
-        const endBin = Math.min(34, data.length);
-        for (let i = startBin; i < endBin; i++) sum += data[i];
-        const avg = sum / (endBin - startBin);
-        const now = performance.now();
+        // Focused low-frequency wind/rumble band (typical of breath hitting a mic capsule)
+        let lowSum = 0;
+        const lowStart = 1;
+        const lowEnd = Math.min(10, data.length);
+        for (let i = lowStart; i < lowEnd; i++) lowSum += data[i];
+        const lowAvg = lowSum / (lowEnd - lowStart);
 
+        const now = performance.now();
         if (now - startedAt < CALIBRATION_MS) {
-          baselineSum += avg;
-          baselineSamples += 1;
-          baselineAvg = baselineSum / baselineSamples;
+          totalLow += lowAvg;
+          samples += 1;
+          baselineAvg = Math.max(60, totalLow / samples);
           micRaf = requestAnimationFrame(detectBlow);
           return;
         }
 
-        const threshold = Math.max(115, baselineAvg + 48);
-        if (avg > threshold) {
+        // Slowly adapt baseline upward/downward when NOT blowing so music spikes won't self-trigger
+        const isStrongSpike = lowAvg > Math.max(180, baselineAvg + 55);
+        if (isStrongSpike) {
           blowFrames += 1;
         } else {
           blowFrames = Math.max(0, blowFrames - 1);
+          baselineAvg = baselineAvg * 0.96 + lowAvg * 0.04;
         }
 
-        if (blowFrames >= 5 && now > micCooldown) {
+        if (blowFrames >= 10 && now > micCooldown) {
           const lit = candles.filter((c) => !c.classList.contains('out'));
           if (lit.length) {
             lit[0].classList.add('out');
             playSfx('blow');
             updateCakeState();
             blowFrames = 0;
-            micCooldown = now + 380;
+            micCooldown = now + 450;
           }
         }
         micRaf = requestAnimationFrame(detectBlow);
