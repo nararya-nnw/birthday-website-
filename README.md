@@ -1,30 +1,31 @@
-# Dear Mbak Sisi — Website Ulang Tahun
+# Dear Jessica — Website Ulang Tahun
 
-Website statis untuk ulang tahun Jessica Nanda Syafitri. Tidak memerlukan server backend atau proses build.
+Website statis untuk merayakan ulang tahun Jessica Nanda Syafitri. Tidak perlu backend atau proses build.
 
-## Isi folder
+## Menjalankan secara lokal
 
-- `index.html` — konten dan struktur halaman.
+1. Buka folder proyek ini di VS Code.
+2. Jalankan `index.html` dengan ekstensi **Live Server**.
+
+Kamu juga bisa membuka `index.html` langsung di browser. Koneksi internet diperlukan untuk memuat font dari Google Fonts.
+
+## Struktur proyek
+
+- `index.html` — isi halaman dan struktur bagian website.
 - `style.css` — tampilan, tema, responsivitas, dan animasi.
-- `script.js` — interaksi galeri, kue, amplop, navigasi, tema, konfeti, dan musik.
-- `assets/images/memories/` — 14 foto kenangan format WebP yang tampil di galeri (file JPEG asli disimpan sebagai cadangan).
-- `assets/images/og-cover.jpg` — gambar cover Open Graph (`1200×630`) untuk preview saat tautan dibagikan.
-- `assets/music/lagu.mp3` — musik latar yang diputar melalui tombol musik.
+- `script.js` — navigasi, galeri, kue interaktif, surat, tema, konfeti, dan musik.
+- `assets/images/memories/` — 14 foto WebP yang dipakai galeri; berkas JPEG asli juga tersedia sebagai sumber.
+- `assets/images/og-cover.jpg` — gambar pratinjau saat tautan dibagikan.
+- `assets/music/lagu.mp3` — musik latar.
 
-## Menjalankan untuk uji coba
+## Mengganti foto galeri
 
-Buka `index.html` di browser, atau buka folder ini melalui VS Code dan jalankan dengan ekstensi Live Server. Uji juga di ponsel untuk memeriksa navigasi, galeri foto, ukuran teks, serta tombol musik.
-
-## Mengubah galeri
-
-Foto galeri berada di `assets/images/memories/`. Untuk mengganti foto, pertahankan nama file atau ubah nilai `src` foto terkait di bagian `id="memoryGrid"` pada `index.html`. Setiap foto sebaiknya memiliki `alt` singkat yang menjelaskan isinya. Foto dioptimalkan untuk web dan dimuat bertahap.
+Ganti berkas WebP di `assets/images/memories/` dengan nama yang sama, atau ubah `src` foto terkait pada bagian `id="memoryGrid"` di `index.html`. Pertahankan teks `alt` yang menjelaskan isi foto.
 
 ## Publikasi
 
-Project dapat dipublikasikan sebagai situs statis, misalnya melalui GitHub Pages. Letakkan isi folder ini langsung di root repository agar `index.html`, `style.css`, `script.js`, dan `assets/` berada pada tingkat yang sama.
-
-Font berasal dari Google Fonts, sehingga koneksi internet diperlukan untuk memuat font pilihan. Jika layanan tidak tersedia, browser memakai font cadangan.
+Website dapat dipublikasikan di layanan hosting statis seperti GitHub Pages. Pastikan `index.html`, `style.css`, `script.js`, dan folder `assets/` ikut dipublikasikan.
 
 ## Privasi
 
-Situs ini tidak memiliki login atau pembatas akses. Siapa pun yang dapat membuka URL publik dapat melihat foto keluarga dan isi surat. Pastikan semua orang yang tampil di foto nyaman jika foto tersebut dipublikasikan. Pencegahan salin di browser hanya membatasi interaksi biasa dan tidak dapat mencegah tangkapan layar atau pengambilan aset dari situs.
+Jika website dipublikasikan, foto keluarga dan isi surat dapat dilihat siapa pun yang memiliki tautannya. Perlindungan salin di browser tidak mencegah tangkapan layar atau pengunduhan aset.
